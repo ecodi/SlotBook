@@ -95,7 +95,7 @@ SlotBook solves these problems by providing a self-service platform where users 
 
 - FR-037: System shall store booking data indefinitely (no automatic cleanup in MVP)
 - FR-038: System shall not provide user account deletion functionality in MVP
-- FR-039: Future versions shall support marking users as "Deactivated" for GDPR compliance
+- FR-039: Future versions (out of scope of MVP) shall support marking users as "Deactivated" for GDPR compliance
 
 ### 3.8 Technical Constraints
 
