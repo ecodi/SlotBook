@@ -11,6 +11,8 @@ public class Booking
     [Timestamp]
     public byte[]? RowVersion { get; set; }
 
+    public required Guid IdempotencyKey { get; set; }
+
     // Navigation property
     public User User { get; set; } = null!;
 }

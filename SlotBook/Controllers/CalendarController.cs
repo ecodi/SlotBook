@@ -95,7 +95,8 @@ public class CalendarController : Controller
         var booking = new Booking
         {
             UserId = user.Id,
-            SlotDateTime = request.SlotDateTime
+            SlotDateTime = request.SlotDateTime,
+            IdempotencyKey = request.IdempotencyKey
         };
 
         try
@@ -174,6 +175,7 @@ public class CalendarController : Controller
 public class BookingRequest
 {
     public DateTime SlotDateTime { get; set; }
+    public Guid IdempotencyKey { get; set; }
 }
 
 public class CancelRequest
