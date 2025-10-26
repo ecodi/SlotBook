@@ -58,12 +58,22 @@ public class AuthController : Controller
             {
                 GoogleId = googleId,
                 Email = email,
-                Name = name
+                Name = name,
+                CreatedAt = DateTime.UtcNow,
+                LastLoginAt = DateTime.UtcNow
             };
             _context.Users.Add(user);
-            await _context.SaveChangesAsync();
             _logger.LogInformation("Created new user: {Email}", email);
         }
+        else
+        {
+            // Update LastLoginAt for existing users
+            user.LastLoginAt = DateTime.UtcNow;
+            _context.Users.Update(user);
+            _logger.LogInformation("User {Email} logged in", email);
+        }
+
+        await _context.SaveChangesAsync();
 
         return Redirect(returnUrl ?? "/Calendar");
     }

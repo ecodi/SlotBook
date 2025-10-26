@@ -15,6 +15,12 @@ public class HomeController : Controller
 
     public IActionResult Index()
     {
+        // If user is authenticated, redirect to calendar
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", "Calendar");
+        }
+
         return View();
     }
 

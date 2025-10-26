@@ -1,10 +1,19 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using SlotBook.Configuration;
 using SlotBook.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// Add BookingSettings configuration with validation
+builder.Services.AddOptions<BookingSettings>()
+    .Bind(builder.Configuration.GetSection("BookingSettings"))
+    .ValidateOnStart();
+
+builder.Services.AddSingleton<IValidateOptions<BookingSettings>, BookingSettingsValidator>();
 
 // Add DbContext with SQLite
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
