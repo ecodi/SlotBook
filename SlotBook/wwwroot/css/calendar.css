@@ -1,0 +1,70 @@
+/* Calendar Styles */
+
+.calendar-table {
+    font-size: 0.9rem;
+}
+
+.calendar-table th {
+    background-color: #f8f9fa;
+    padding: 12px;
+    vertical-align: middle;
+}
+
+.time-column {
+    font-weight: 500;
+    background-color: #f8f9fa;
+    width: 80px;
+    text-align: center;
+}
+
+.slot-cell {
+    padding: 8px;
+    height: 60px;
+    vertical-align: middle;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.slot-cell.available {
+    background-color: #ffffff;
+}
+
+.slot-cell.available:hover {
+    background-color: #e7f3ff;
+}
+
+.slot-cell.my-booking {
+    background-color: #d4edda;
+}
+
+.slot-cell.taken {
+    background-color: #e9ecef;
+}
+
+.slot-cell.past-slot {
+    background-color: #f8f9fa;
+    cursor: not-allowed;
+}
+
+.book-btn, .cancel-btn {
+    width: 100%;
+    white-space: nowrap;
+}
+
+.book-btn:disabled, .cancel-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Toast Styles */
+.toast {
+    min-width: 250px;
+}
+
+.toast.bg-success .toast-body {
+    color: white;
+}
+
+.toast.bg-danger .toast-body {
+    color: white;
+}

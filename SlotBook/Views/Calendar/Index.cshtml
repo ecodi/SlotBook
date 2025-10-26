@@ -1,0 +1,96 @@
+@model SlotBook.Controllers.CalendarViewModel
+@{
+    ViewData["Title"] = "Weekly Calendar";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Weekly Calendar</h2>
+        <div>
+            <span class="me-3">Welcome, <strong>@Model.CurrentUser.Name</strong></span>
+        </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="mb-3">
+        <span class="badge bg-light text-dark border me-2">Available</span>
+        <span class="badge bg-success me-2">My Booking</span>
+        <span class="badge bg-secondary me-2">Taken</span>
+    </div>
+
+    <!-- Calendar Table -->
+    <div class="table-responsive">
+        <table class="table table-bordered calendar-table">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    @for (int i = 0; i < 7; i++)
+                    {
+                        var day = Model.StartOfWeek.AddDays(i);
+                        <th class="text-center">
+                            @day.ToString("ddd")<br/>
+                            <small>@day.ToString("MMM d")</small>
+                        </th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var timeSlot in Model.TimeSlots)
+                {
+                    <tr>
+                        <td class="time-column">@timeSlot.ToString(@"hh\:mm")</td>
+                        @for (int i = 0; i < 7; i++)
+                        {
+                            var day = Model.StartOfWeek.AddDays(i);
+                            var slotDateTime = day.Add(timeSlot);
+                            var booking = Model.AllBookings.FirstOrDefault(b => b.SlotDateTime == slotDateTime);
+                            var isMyBooking = booking != null && booking.UserId == Model.CurrentUser.Id;
+                            var isTaken = booking != null && !isMyBooking;
+                            var isAvailable = booking == null;
+                            var isPastOrToday = slotDateTime.Date <= DateTime.Now.Date;
+
+                            <td class="slot-cell text-center @(isMyBooking ? "my-booking" : isTaken ? "taken" : isPastOrToday ? "past-slot" : "available")"
+                                data-datetime="@slotDateTime.ToString("o")"
+                                data-booking-id="@(booking?.Id ?? 0)">
+                                @if (isMyBooking)
+                                {
+                                    <button class="btn btn-sm btn-success cancel-btn" data-booking-id="@booking!.Id">
+                                        <i class="bi bi-check-circle"></i> My Booking
+                                    </button>
+                                }
+                                else if (isTaken)
+                                {
+                                    <span class="text-muted">Taken</span>
+                                }
+                                else if (isPastOrToday)
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-sm btn-outline-primary book-btn" data-datetime="@slotDateTime.ToString("o")">
+                                        Book
+                                    </button>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="position-fixed top-0 end-0 p-3" style="z-index: 11">
+    <div id="toast" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body" id="toast-message"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/calendar.js"></script>
+}
