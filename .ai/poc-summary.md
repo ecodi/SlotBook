@@ -143,9 +143,6 @@ SlotBook/
 - **Git** (optional, for version control)
 
 ### Step 1: Clone/Download Project
-```bash
-cd C:\Users\yod-p\RiderProjects\SlotBook
-```
 
 ### Step 2: Install .NET EF Core Tools (if not installed)
 ```bash
@@ -167,7 +164,7 @@ dotnet restore
 4. Click **+ CREATE CREDENTIALS → OAuth client ID**
 5. Choose **Web application**
 6. Configure:
-   - **Name**: SlotBook PoC
+   - **Name**: SlotBook
    - **Authorized JavaScript origins**: `https://localhost:5001`
    - **Authorized redirect URIs**: `https://localhost:5001/signin-google`
 7. Click **Create** and note the **Client ID** and **Client Secret**
@@ -207,7 +204,7 @@ info: Microsoft.Hosting.Lifetime[14]
 ### Step 7: Open in Browser
 Navigate to: **https://localhost:5001**
 
-**Note:** The database will be automatically created and migrated on first run (configured in `Program.cs`).
+**Note:** The database will be automatically created and migrated on first run.
 
 ---
 
