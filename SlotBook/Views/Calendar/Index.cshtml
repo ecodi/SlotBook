@@ -14,78 +14,15 @@
     </div>
 
     <!-- Week Navigation -->
-    <div class="mb-3">
-        <div class="btn-group" role="group" aria-label="Week navigation">
-            @if (Model.CanNavigatePrevious)
-            {
-                <a href="@Url.Action("Index", new { weekOffset = Model.CurrentWeekOffset - 1 })"
-                   class="btn btn-outline-secondary"
-                   aria-label="Previous Week">
-                    <i class="bi bi-chevron-left"></i> Previous
-                </a>
-            }
-            else
-            {
-                <button class="btn btn-outline-secondary" disabled aria-disabled="true">
-                    <i class="bi bi-chevron-left"></i> Previous
-                </button>
-            }
-            @if (Model.CurrentWeekOffset != 0)
-            {
-                <a href="@Url.Action("Index", new { weekOffset = 0 })"
-                   class="btn btn-outline-primary"
-                   aria-label="Go to Current Week">
-                    Current Week
-                </a>
-            }
-            @if (Model.CanNavigateNext)
-            {
-                <a href="@Url.Action("Index", new { weekOffset = Model.CurrentWeekOffset + 1 })"
-                   class="btn btn-outline-secondary"
-                   aria-label="Next Week">
-                    Next <i class="bi bi-chevron-right"></i>
-                </a>
-            }
-            else
-            {
-                <button class="btn btn-outline-secondary" disabled aria-disabled="true" title="Cannot book beyond 12 weeks in the future">
-                    Next <i class="bi bi-chevron-right"></i>
-                </button>
-            }
-            @if (!Model.CanNavigateNext)
-            {
-                <span class="ms-2 text-muted"><small><i class="bi bi-info-circle"></i> 12-week booking limit reached</small></span>
-            }
-        </div>
-    </div>
+    @await Html.PartialAsync("_WeekNavigation", Model)
 
     <!-- Legend -->
-    <div class="mb-3">
-        <span class="badge bg-light text-dark border me-2">Available</span>
-        <span class="badge bg-success me-2">My Booking</span>
-        <span class="badge bg-secondary me-2">Taken</span>
-        <span class="badge bg-light text-muted border me-2">Past/Non-Working</span>
-    </div>
+    @await Html.PartialAsync("_CalendarLegend")
 
     <!-- Calendar Table -->
     <div class="table-responsive">
         <table class="table table-bordered calendar-table">
-            <thead>
-                <tr>
-                    <th>Time</th>
-                    @foreach (var day in Model.Days)
-                    {
-                        <th class="text-center @(day.IsToday ? "table-primary" : "")">
-                            @day.DayName<br/>
-                            <small>@day.Date.ToString("MMM d")</small>
-                            @if (day.IsToday)
-                            {
-                                <br/><span class="badge bg-primary">Today</span>
-                            }
-                        </th>
-                    }
-                </tr>
-            </thead>
+            @await Html.PartialAsync("_CalendarTableHeader", Model)
             <tbody>
                 @{
                     // Get all unique time slots across all days
@@ -104,44 +41,7 @@
 
                             @if (slot != null)
                             {
-                                var cssClass = slot.Status switch
-                                {
-                                    SlotStatus.Available => "available",
-                                    SlotStatus.MyBooking => "my-booking",
-                                    SlotStatus.Taken => "taken",
-                                    SlotStatus.Disabled => "past-slot",
-                                    _ => ""
-                                };
-
-                                <td class="slot-cell text-center @cssClass"
-                                    data-datetime="@slot.SlotDateTime.ToString("o")"
-                                    data-booking-id="@(slot.BookingId ?? 0)"
-                                    @if (slot.Status == SlotStatus.Disabled) { <text>aria-disabled="true"</text> }>
-                                    @if (slot.Status == SlotStatus.MyBooking)
-                                    {
-                                        <button class="btn btn-sm btn-success cancel-btn"
-                                                data-booking-id="@slot.BookingId"
-                                                aria-label="Cancel booking for @day.DayName @slot.DisplayTime">
-                                            <i class="bi bi-trash"></i> Cancel
-                                        </button>
-                                    }
-                                    else if (slot.Status == SlotStatus.Taken)
-                                    {
-                                        <span class="text-muted" aria-label="Slot taken by another user">Taken</span>
-                                    }
-                                    else if (slot.Status == SlotStatus.Disabled)
-                                    {
-                                        <span class="text-muted" aria-label="Unavailable slot">Unavailable</span>
-                                    }
-                                    else if (slot.Status == SlotStatus.Available && slot.IsClickable)
-                                    {
-                                        <button class="btn btn-sm btn-outline-primary book-btn"
-                                                data-datetime="@slot.SlotDateTime.ToString("o")"
-                                                aria-label="Book slot for @day.DayName @slot.DisplayTime">
-                                            <i class="bi bi-plus-circle"></i> Book
-                                        </button>
-                                    }
-                                </td>
+                                @await Html.PartialAsync("_SlotCell", (slot, day))
                             }
                             else if (!day.IsWorkingDay)
                             {

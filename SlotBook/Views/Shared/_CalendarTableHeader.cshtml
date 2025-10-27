@@ -1,0 +1,18 @@
+﻿@model SlotBook.Models.ViewModels.CalendarViewModel
+
+<thead>
+    <tr>
+        <th>Time</th>
+        @foreach (var day in Model.Days)
+        {
+            <th class="text-center @(day.IsToday ? "table-primary" : "")">
+                @day.DayName<br/>
+                <small>@day.Date.ToString("MMM d")</small>
+                @if (day.IsToday)
+                {
+                    <br/><span class="badge bg-primary">Today</span>
+                }
+            </th>
+        }
+    </tr>
+</thead>

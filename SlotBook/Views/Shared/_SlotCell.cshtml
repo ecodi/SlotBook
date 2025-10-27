@@ -1,0 +1,45 @@
+﻿@using SlotBook.Models.ViewModels
+@model (SlotViewModel Slot, DayViewModel Day)
+
+@{
+    var slot = Model.Slot;
+    var day = Model.Day;
+    var cssClass = slot.Status switch
+    {
+        SlotStatus.Available => "available",
+        SlotStatus.MyBooking => "my-booking",
+        SlotStatus.Taken => "taken",
+        SlotStatus.Disabled => "past-slot",
+        _ => ""
+    };
+}
+
+<td class="slot-cell text-center @cssClass"
+    data-datetime="@slot.SlotDateTime.ToString("o")"
+    data-booking-id="@(slot.BookingId ?? 0)"
+    @if (slot.Status == SlotStatus.Disabled) { <text>aria-disabled="true"</text> }>
+    @if (slot.Status == SlotStatus.MyBooking)
+    {
+        <button class="btn btn-sm btn-success cancel-btn"
+                data-booking-id="@slot.BookingId"
+                aria-label="Cancel booking for @day.DayName @slot.DisplayTime">
+            <i class="bi bi-trash"></i> Cancel
+        </button>
+    }
+    else if (slot.Status == SlotStatus.Taken)
+    {
+        <span class="text-muted" aria-label="Slot taken by another user">Taken</span>
+    }
+    else if (slot.Status == SlotStatus.Disabled)
+    {
+        <span class="text-muted" aria-label="Unavailable slot">Unavailable</span>
+    }
+    else if (slot.Status == SlotStatus.Available && slot.IsClickable)
+    {
+        <button class="btn btn-sm btn-outline-primary book-btn"
+                data-datetime="@slot.SlotDateTime.ToString("o")"
+                aria-label="Book slot for @day.DayName @slot.DisplayTime">
+            <i class="bi bi-plus-circle"></i> Book
+        </button>
+    }
+</td>

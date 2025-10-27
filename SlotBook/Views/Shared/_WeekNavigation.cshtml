@@ -1,0 +1,46 @@
+﻿@model SlotBook.Models.ViewModels.CalendarViewModel
+
+<div class="mb-3">
+    <div class="btn-group" role="group" aria-label="Week navigation">
+        @if (Model.CanNavigatePrevious)
+        {
+            <a href="@Url.Action("Index", new { weekOffset = Model.CurrentWeekOffset - 1 })"
+               class="btn btn-outline-secondary"
+               aria-label="Previous Week">
+                <i class="bi bi-chevron-left"></i> Previous
+            </a>
+        }
+        else
+        {
+            <button class="btn btn-outline-secondary" disabled aria-disabled="true">
+                <i class="bi bi-chevron-left"></i> Previous
+            </button>
+        }
+        @if (Model.CurrentWeekOffset != 0)
+        {
+            <a href="@Url.Action("Index", new { weekOffset = 0 })"
+               class="btn btn-outline-primary"
+               aria-label="Go to Current Week">
+                Current Week
+            </a>
+        }
+        @if (Model.CanNavigateNext)
+        {
+            <a href="@Url.Action("Index", new { weekOffset = Model.CurrentWeekOffset + 1 })"
+               class="btn btn-outline-secondary"
+               aria-label="Next Week">
+                Next <i class="bi bi-chevron-right"></i>
+            </a>
+        }
+        else
+        {
+            <button class="btn btn-outline-secondary" disabled aria-disabled="true" title="Cannot book beyond 12 weeks in the future">
+                Next <i class="bi bi-chevron-right"></i>
+            </button>
+        }
+        @if (!Model.CanNavigateNext)
+        {
+            <span class="ms-2 text-muted"><small><i class="bi bi-info-circle"></i> 12-week booking limit reached</small></span>
+        }
+    </div>
+</div>

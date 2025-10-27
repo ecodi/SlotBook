@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using SlotBook.Configuration;
 using SlotBook.Models;
+using SlotBook.Services;
+using SlotBook.Services.Specifications;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +26,26 @@ builder.Services.AddSingleton<IValidateOptions<BookingSettings>, BookingSettings
 // Add DbContext with SQLite
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Register Business Services
+builder.Services.AddScoped<IBookingService, BookingService>();
+builder.Services.AddScoped<ICalendarService, CalendarService>();
+
+// Register Time Formatter based on configuration
+builder.Services.AddScoped<ITimeFormatter>(sp =>
+{
+    var settings = sp.GetRequiredService<IOptions<BookingSettings>>().Value;
+    return settings.TimeDisplayFormat == "12-hour"
+        ? new TwelveHourTimeFormatter()
+        : new TwentyFourHourTimeFormatter();
+});
+
+// Register Booking Specifications
+builder.Services.AddScoped<IBookingSpecification, FutureDateSpecification>();
+builder.Services.AddScoped<IBookingSpecification, BookingWindowSpecification>();
+builder.Services.AddScoped<IBookingSpecification, WorkingHoursSpecification>();
+builder.Services.AddScoped<IBookingSpecification, WorkingDaysSpecification>();
+builder.Services.AddScoped<IBookingSpecification, SlotAlignmentSpecification>();
 
 // Add Authentication
 builder.Services.AddAuthentication(options =>

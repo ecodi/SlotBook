@@ -1,245 +1,246 @@
-// Calendar booking functionality
+// Calendar booking functionality - Module Pattern
+const CalendarModule = (function () {
+    'use strict';
 
-document.addEventListener('DOMContentLoaded', function () {
-    // Book button click handler
-    document.querySelectorAll('.book-btn').forEach(button => {
-        button.addEventListener('click', function () {
-            const slotDateTime = this.getAttribute('data-datetime');
-            bookSlot(slotDateTime, this);
-        });
-    });
-
-    // Cancel button click handler
-    document.querySelectorAll('.cancel-btn').forEach(button => {
-        button.addEventListener('click', function () {
-            const bookingId = parseInt(this.getAttribute('data-booking-id'));
-            cancelBooking(bookingId, this);
-        });
-    });
-});
-
-// Generate a unique idempotency key (GUID)
-function generateIdempotencyKey() {
-    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-        const r = Math.random() * 16 | 0;
-        const v = c === 'x' ? r : (r & 0x3 | 0x8);
-        return v.toString(16);
-    });
-}
-
-// Book a slot
-function bookSlot(slotDateTime, buttonElement) {
-    // Disable button to prevent double-click
-    buttonElement.disabled = true;
-    const originalContent = buttonElement.innerHTML;
-    buttonElement.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> Booking...';
-
-    // Store original button reference for focus restoration
-    const originalButton = buttonElement;
-
-    // Generate idempotency key
-    const idempotencyKey = generateIdempotencyKey();
-
-    fetch('/Calendar/Book', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
+    // Configuration
+    const CONFIG = {
+        apiEndpoints: {
+            book: '/Calendar/Book',
+            cancel: '/Calendar/Cancel'
         },
-        body: JSON.stringify({
-            slotDateTime: slotDateTime,
-            idempotencyKey: idempotencyKey
-        })
-    })
-        .then(response => {
-            // Check for 401 Unauthorized (session expired)
-            if (response.status === 401) {
-                showSessionExpiredModal();
-                return null;
-            }
+        httpStatus: {
+            unauthorized: 401,
+            conflict: 409,
+            notFound: 404
+        },
+        toastDelay: 4000,
+        reloadDelay: 2000,
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    };
 
-            // Check for 409 Conflict
-            if (response.status === 409) {
-                return response.json().then(data => {
-                    showToast(data.message || 'This slot was just booked by another user', 'error');
-                    // Auto-refresh calendar after conflict
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 2000);
-                    return null;
-                });
-            }
+    // API Module - handles all HTTP requests
+    const API = {
+        async book(slotDateTime, idempotencyKey) {
+            return fetch(CONFIG.apiEndpoints.book, {
+                method: 'POST',
+                headers: CONFIG.headers,
+                body: JSON.stringify({ slotDateTime, idempotencyKey })
+            });
+        },
 
-            return response.json();
-        })
-        .then(data => {
-            if (data && data.success) {
-                showToast(data.message, 'success');
-                // Update UI: Change cell to "My Booking"
-                const cell = buttonElement.closest('.slot-cell');
-                cell.classList.remove('available');
-                cell.classList.add('my-booking');
-                const dayName = cell.closest('td').getAttribute('aria-label')?.split(' ')[0] || '';
-                const displayTime = cell.closest('tr').querySelector('.time-column').textContent.trim();
+        async cancel(bookingId) {
+            return fetch(CONFIG.apiEndpoints.cancel, {
+                method: 'POST',
+                headers: CONFIG.headers,
+                body: JSON.stringify({ bookingId })
+            });
+        }
+    };
 
-                cell.innerHTML = `<button class="btn btn-sm btn-success cancel-btn"
-                                          data-booking-id="${data.bookingId}"
-                                          aria-label="Cancel booking for ${dayName} ${displayTime}">
-                                    <i class="bi bi-trash"></i> Cancel
+    // UI Module - handles all DOM manipulation
+    const UI = {
+        disableButton(button, loadingText) {
+            button.disabled = true;
+            button.dataset.originalContent = button.innerHTML;
+            button.innerHTML = `<span class="spinner-border spinner-border-sm" role="status"></span> ${loadingText}`;
+        },
+
+        enableButton(button) {
+            button.disabled = false;
+            button.innerHTML = button.dataset.originalContent || button.innerHTML;
+        },
+
+        updateSlotAsBooked(cell, bookingId) {
+            cell.classList.remove('available');
+            cell.classList.add('my-booking');
+            const dayName = cell.closest('td').getAttribute('aria-label')?.split(' ')[0] || '';
+            const displayTime = cell.closest('tr').querySelector('.time-column').textContent.trim();
+
+            cell.innerHTML = `<button class="btn btn-sm btn-success cancel-btn"
+                                      data-booking-id="${bookingId}"
+                                      aria-label="Cancel booking for ${dayName} ${displayTime}">
+                                <i class="bi bi-trash"></i> Cancel
+                              </button>`;
+            cell.querySelector('.cancel-btn').focus();
+        },
+
+        updateSlotAsAvailable(cell, slotDateTime) {
+            const isPast = new Date(slotDateTime).setHours(0,0,0,0) <= new Date().setHours(0,0,0,0);
+            const dayName = cell.closest('td').getAttribute('aria-label')?.split(' ')[0] || '';
+            const displayTime = cell.closest('tr').querySelector('.time-column').textContent.trim();
+
+            cell.classList.remove('my-booking');
+
+            if (isPast) {
+                cell.classList.add('past-slot');
+                cell.innerHTML = '<span class="text-muted" aria-label="Unavailable slot">Unavailable</span>';
+            } else {
+                cell.classList.add('available');
+                cell.innerHTML = `<button class="btn btn-sm btn-outline-primary book-btn"
+                                          data-datetime="${slotDateTime}"
+                                          aria-label="Book slot for ${dayName} ${displayTime}">
+                                    <i class="bi bi-plus-circle"></i> Book
                                   </button>`;
-                // Re-attach cancel event listener
-                const newButton = cell.querySelector('.cancel-btn');
-                newButton.addEventListener('click', function () {
-                    cancelBooking(data.bookingId, this);
-                });
-                // Restore focus to new button
-                newButton.focus();
-            } else if (data) {
-                showToast(data.message, 'error');
-                // Re-enable button on failure
-                buttonElement.disabled = false;
-                buttonElement.innerHTML = originalContent;
-                buttonElement.focus();
+                cell.querySelector('.book-btn').focus();
             }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            showToast('Network error. Please check your connection and try again.', 'error');
-            buttonElement.disabled = false;
-            buttonElement.innerHTML = originalContent;
-            buttonElement.focus();
-        });
-}
-
-// Cancel a booking
-function cancelBooking(bookingId, buttonElement) {
-    // Disable button to prevent double-click
-    buttonElement.disabled = true;
-    const originalContent = buttonElement.innerHTML;
-    buttonElement.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> Cancelling...';
-
-    fetch('/Calendar/Cancel', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-            bookingId: bookingId
-        })
-    })
-        .then(response => {
-            // Check for 401 Unauthorized (session expired)
-            if (response.status === 401) {
-                showSessionExpiredModal();
+
+        showToast(message, type) {
+            const toastElement = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+
+            // Hide any existing toast first
+            const existingToast = bootstrap.Toast.getInstance(toastElement);
+            if (existingToast) {
+                existingToast.hide();
+            }
+
+            // Set message
+            toastMessage.textContent = message;
+
+            // Set color based on type
+            toastElement.classList.remove('bg-success', 'bg-danger', 'bg-warning', 'text-white');
+            if (type === 'success') {
+                toastElement.classList.add('bg-success', 'text-white');
+            } else if (type === 'warning') {
+                toastElement.classList.add('bg-warning', 'text-white');
+            } else {
+                toastElement.classList.add('bg-danger', 'text-white');
+            }
+
+            // Show toast using Bootstrap
+            const toast = new bootstrap.Toast(toastElement, {
+                autohide: true,
+                delay: CONFIG.toastDelay
+            });
+            toast.show();
+        },
+
+        showSessionExpiredModal() {
+            const modal = new bootstrap.Modal(document.getElementById('sessionExpiredModal'));
+            modal.show();
+        }
+    };
+
+    // Response Handlers
+    const ResponseHandler = {
+        handleResponse(response) {
+            if (response.status === CONFIG.httpStatus.unauthorized) {
+                UI.showSessionExpiredModal();
                 return null;
             }
 
-            // Check for 409 Conflict or 404 Not Found
-            if (response.status === 409 || response.status === 404) {
+            if (response.status === CONFIG.httpStatus.conflict || response.status === CONFIG.httpStatus.notFound) {
                 return response.json().then(data => {
-                    showToast(data.message || 'Booking no longer exists', 'error');
-                    // Refresh calendar to show current state
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 2000);
+                    UI.showToast(data.message || 'Operation failed', 'error');
+                    setTimeout(() => window.location.reload(), CONFIG.reloadDelay);
                     return null;
                 });
             }
 
             return response.json();
-        })
-        .then(data => {
-            if (data && data.success) {
-                showToast(data.message, 'success');
-                // Update UI: Change cell back to "Available"
-                const cell = buttonElement.closest('.slot-cell');
-                const slotDateTime = cell.getAttribute('data-datetime');
-                const isPast = new Date(slotDateTime).setHours(0,0,0,0) <= new Date().setHours(0,0,0,0);
-                const dayName = cell.closest('td').getAttribute('aria-label')?.split(' ')[0] || '';
-                const displayTime = cell.closest('tr').querySelector('.time-column').textContent.trim();
+        },
 
-                if (isPast) {
-                    // If it's past/today, show disabled state
-                    cell.classList.remove('my-booking');
-                    cell.classList.add('past-slot');
-                    cell.innerHTML = '<span class="text-muted" aria-label="Unavailable slot">Unavailable</span>';
-                } else {
-                    // Otherwise make it available
-                    cell.classList.remove('my-booking');
-                    cell.classList.add('available');
-                    cell.innerHTML = `<button class="btn btn-sm btn-outline-primary book-btn"
-                                              data-datetime="${slotDateTime}"
-                                              aria-label="Book slot for ${dayName} ${displayTime}">
-                                        <i class="bi bi-plus-circle"></i> Book
-                                      </button>`;
-                    // Re-attach book event listener
-                    const newButton = cell.querySelector('.book-btn');
-                    newButton.addEventListener('click', function () {
-                        bookSlot(slotDateTime, this);
-                    });
-                    // Restore focus to new button
-                    newButton.focus();
-                }
-            } else if (data) {
-                showToast(data.message, 'error');
-                // Re-enable button on failure
-                buttonElement.disabled = false;
-                buttonElement.innerHTML = originalContent;
-                buttonElement.focus();
-            }
-        })
-        .catch(error => {
+        handleError(error, button) {
             console.error('Error:', error);
-            showToast('Network error. Please check your connection and try again.', 'error');
-            buttonElement.disabled = false;
-            buttonElement.innerHTML = originalContent;
-            buttonElement.focus();
+            UI.showToast('Network error. Please check your connection and try again.', 'error');
+            UI.enableButton(button);
+        }
+    };
+
+    // Utility Functions
+    function generateIdempotencyKey() {
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+            const r = Math.random() * 16 | 0;
+            const v = c === 'x' ? r : (r & 0x3 | 0x8);
+            return v.toString(16);
         });
-}
-
-// Show toast notification
-function showToast(message, type) {
-    const toastElement = document.getElementById('toast');
-    const toastMessage = document.getElementById('toast-message');
-
-    // Hide any existing toast first
-    const existingToast = bootstrap.Toast.getInstance(toastElement);
-    if (existingToast) {
-        existingToast.hide();
     }
 
-    // Set message
-    toastMessage.textContent = message;
+    // Business Logic - Book Slot
+    async function bookSlot(slotDateTime, button) {
+        UI.disableButton(button, 'Booking...');
+        const idempotencyKey = generateIdempotencyKey();
 
-    // Set color based on type
-    toastElement.classList.remove('bg-success', 'bg-danger', 'bg-warning', 'text-white');
-    if (type === 'success') {
-        toastElement.classList.add('bg-success', 'text-white');
-    } else if (type === 'warning') {
-        toastElement.classList.add('bg-warning', 'text-white');
-    } else {
-        toastElement.classList.add('bg-danger', 'text-white');
+        try {
+            const response = await API.book(slotDateTime, idempotencyKey);
+            const data = await ResponseHandler.handleResponse(response);
+
+            if (data && data.success) {
+                UI.showToast(data.message, 'success');
+                const cell = button.closest('.slot-cell');
+                UI.updateSlotAsBooked(cell, data.bookingId);
+            } else if (data) {
+                UI.showToast(data.message, 'error');
+                UI.enableButton(button);
+                button.focus();
+            }
+        } catch (error) {
+            ResponseHandler.handleError(error, button);
+        }
     }
 
-    // Show toast using Bootstrap
-    const toast = new bootstrap.Toast(toastElement, {
-        autohide: true,
-        delay: 4000
-    });
-    toast.show();
-}
+    // Business Logic - Cancel Booking
+    async function cancelBooking(bookingId, button) {
+        UI.disableButton(button, 'Cancelling...');
 
-// Show session expired modal
-function showSessionExpiredModal() {
-    const modal = new bootstrap.Modal(document.getElementById('sessionExpiredModal'));
-    modal.show();
-}
+        try {
+            const response = await API.cancel(bookingId);
+            const data = await ResponseHandler.handleResponse(response);
 
-// Show loading overlay
-function showLoadingOverlay() {
-    document.getElementById('loading-overlay').classList.remove('d-none');
-}
+            if (data && data.success) {
+                UI.showToast(data.message, 'success');
+                const cell = button.closest('.slot-cell');
+                const slotDateTime = cell.getAttribute('data-datetime');
+                UI.updateSlotAsAvailable(cell, slotDateTime);
+            } else if (data) {
+                UI.showToast(data.message, 'error');
+                UI.enableButton(button);
+                button.focus();
+            }
+        } catch (error) {
+            ResponseHandler.handleError(error, button);
+        }
+    }
 
-// Hide loading overlay
-function hideLoadingOverlay() {
-    document.getElementById('loading-overlay').classList.add('d-none');
-}
+    // Event Delegation for better performance
+    function attachEventListeners() {
+        const calendarTable = document.querySelector('.calendar-table');
+        if (calendarTable) {
+            calendarTable.addEventListener('click', handleCalendarClick);
+        }
+    }
+
+    function handleCalendarClick(event) {
+        const target = event.target;
+
+        // Handle book button clicks
+        if (target.matches('.book-btn') || target.closest('.book-btn')) {
+            const button = target.matches('.book-btn') ? target : target.closest('.book-btn');
+            const slotDateTime = button.getAttribute('data-datetime');
+            bookSlot(slotDateTime, button);
+        }
+
+        // Handle cancel button clicks
+        if (target.matches('.cancel-btn') || target.closest('.cancel-btn')) {
+            const button = target.matches('.cancel-btn') ? target : target.closest('.cancel-btn');
+            const bookingId = parseInt(button.getAttribute('data-booking-id'));
+            cancelBooking(bookingId, button);
+        }
+    }
+
+    // Initialize module
+    function init() {
+        attachEventListeners();
+    }
+
+    // Public API
+    return {
+        init: init
+    };
+})();
+
+// Initialize when DOM is ready
+document.addEventListener('DOMContentLoaded', CalendarModule.init);
