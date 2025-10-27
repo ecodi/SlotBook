@@ -2,7 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using SlotBook.IntegrationTests.Fixtures;
-using SlotBook.IntegrationTests.Helpers;
+using SlotBook.IntegrationTests.Models;
+using static SlotBook.IntegrationTests.Helpers.TestHelpers;
 
 namespace SlotBook.IntegrationTests.Tests;
 
@@ -201,32 +202,12 @@ var client = CreateAuthenticatedClient(
         // Assert
         bookResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
-        var bookResult = await bookResponse.Content.ReadFromJsonAsync<BookResponse>();
+        var bookResult = await bookResponse.Content.ReadFromJsonAsync<BookingResponse>();
         bookResult!.Success.Should().BeTrue();
 
         // Verify new booking exists
         var newBooking = await Seeder.GetBookingAsync(bookResult.BookingId!.Value);
         newBooking.Should().NotBeNull();
         newBooking!.UserId.Should().Be(user2.Id);
-    }
-
-    private DateTime GetNextWeekday(DateTime start, DayOfWeek day)
-    {
-        int daysToAdd = ((int)day - (int)start.DayOfWeek + 7) % 7;
-        if (daysToAdd == 0) daysToAdd = 7;
-        return new DateTime(start.Year, start.Month, start.Day, 0, 0, 0, DateTimeKind.Utc).AddDays(daysToAdd);
-    }
-
-    private class CancelResponse
-    {
-        public bool Success { get; set; }
-        public string Message { get; set; } = string.Empty;
-    }
-
-    private class BookResponse
-    {
-        public bool Success { get; set; }
-        public string Message { get; set; } = string.Empty;
-        public int? BookingId { get; set; }
     }
 }

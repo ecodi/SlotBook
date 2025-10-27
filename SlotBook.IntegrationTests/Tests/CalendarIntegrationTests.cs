@@ -1,10 +1,7 @@
 using System.Net;
-using System.Net.Http.Json;
 using FluentAssertions;
-using Microsoft.AspNetCore.Mvc.Testing;
 using SlotBook.IntegrationTests.Fixtures;
-using SlotBook.IntegrationTests.Helpers;
-using SlotBook.Models.ViewModels;
+using static SlotBook.IntegrationTests.Helpers.TestHelpers;
 
 namespace SlotBook.IntegrationTests.Tests;
 
@@ -190,12 +187,5 @@ var client = CreateAuthenticatedClient(
         // Content should contain indicators of available slots
         var hasAvailable = content.Contains("available") || content.Contains("slot");
         hasAvailable.Should().BeTrue();
-    }
-
-    private DateTime GetNextWeekday(DateTime start, DayOfWeek day)
-    {
-        int daysToAdd = ((int)day - (int)start.DayOfWeek + 7) % 7;
-        if (daysToAdd == 0) daysToAdd = 7; // Next occurrence
-        return start.AddDays(daysToAdd);
     }
 }

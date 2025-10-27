@@ -86,7 +86,7 @@ public class WorkingHoursSpecificationTests
         var booking = new Booking { SlotDateTime = date.AddHours(hour).AddMinutes(minute), IdempotencyKey = Guid.NewGuid() };
         var settings = new BookingSettings
         {
-            WorkingHours = new Configuration.WorkingHoursSettings { StartTime = "09:00", EndTime = "17:00" }
+            WorkingHours = new WorkingHoursSettings { StartTime = "09:00", EndTime = "17:00" }
         };
 
         // Act
@@ -108,7 +108,7 @@ public class WorkingHoursSpecificationTests
         var booking = new Booking { SlotDateTime = date.AddHours(hour).AddMinutes(minute), IdempotencyKey = Guid.NewGuid() };
         var settings = new BookingSettings
         {
-            WorkingHours = new Configuration.WorkingHoursSettings { StartTime = "09:00", EndTime = "17:00" }
+            WorkingHours = new WorkingHoursSettings { StartTime = "09:00", EndTime = "17:00" }
         };
 
         // Act

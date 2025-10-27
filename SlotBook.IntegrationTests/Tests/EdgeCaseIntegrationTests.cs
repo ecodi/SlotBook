@@ -2,7 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using SlotBook.IntegrationTests.Fixtures;
-using SlotBook.IntegrationTests.Helpers;
+using SlotBook.IntegrationTests.Models;
+using static SlotBook.IntegrationTests.Helpers.TestHelpers;
 
 namespace SlotBook.IntegrationTests.Tests;
 
@@ -185,27 +186,5 @@ var client = CreateAuthenticatedClient(
 
         var statusResult = await statusResponse.Content.ReadFromJsonAsync<SlotStatusResponse>();
         statusResult!.Status.Should().Be("myBooking");
-    }
-
-    private DateTime GetNextWeekday(DateTime start, DayOfWeek day)
-    {
-        int daysToAdd = ((int)day - (int)start.DayOfWeek + 7) % 7;
-        if (daysToAdd == 0) daysToAdd = 7;
-        return new DateTime(start.Year, start.Month, start.Day, 0, 0, 0, DateTimeKind.Utc).AddDays(daysToAdd);
-    }
-
-    private class BookingResponse
-    {
-        public bool Success { get; set; }
-        public string Message { get; set; } = string.Empty;
-        public int? BookingId { get; set; }
-    }
-
-    private class SlotStatusResponse
-    {
-        public bool Success { get; set; }
-        public string Status { get; set; } = string.Empty;
-        public int? BookingId { get; set; }
-        public bool IsMyBooking { get; set; }
     }
 }

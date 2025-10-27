@@ -1,4 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
 using SlotBook.IntegrationTests.Helpers;
 
 namespace SlotBook.IntegrationTests.Fixtures;
@@ -25,6 +24,7 @@ public class IntegrationTestBase : IDisposable
     public void Dispose()
     {
         Client?.Dispose();
-        Factory?.Dispose();
+        Factory?.DisposeAsync().AsTask().GetAwaiter().GetResult();
+        GC.SuppressFinalize(this);
     }
 }

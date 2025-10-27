@@ -1,6 +1,4 @@
-﻿using SlotBook.Models;
-
-namespace SlotBook.Services;
+﻿namespace SlotBook.Services;
 
 public interface IBookingService
 {

@@ -23,7 +23,7 @@ public class CalendarServiceTests : IDisposable
         _settings = Options.Create(new BookingSettings
         {
             SlotLengthMinutes = 30,
-            WorkingHours = new Configuration.WorkingHoursSettings { StartTime = "09:00", EndTime = "17:00" },
+            WorkingHours = new WorkingHoursSettings { StartTime = "09:00", EndTime = "17:00" },
             WorkingDays = new List<string> { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" },
             MaxWeeksInFuture = 12,
             TimeDisplayFormat = "24-hour"
@@ -197,7 +197,7 @@ public class CalendarServiceTests : IDisposable
         var settings = Options.Create(new BookingSettings
         {
             SlotLengthMinutes = 30,
-            WorkingHours = new Configuration.WorkingHoursSettings { StartTime = "09:00", EndTime = "17:00" },
+            WorkingHours = new WorkingHoursSettings { StartTime = "09:00", EndTime = "17:00" },
             WorkingDays = new List<string> { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" },
             MaxWeeksInFuture = 12,
             TimeDisplayFormat = "12-hour"
