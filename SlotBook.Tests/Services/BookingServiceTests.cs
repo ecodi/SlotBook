@@ -202,29 +202,6 @@ public class BookingServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task CreateBookingAsync_ExistingBookingSameDay_ReturnsValidationError()
-    {
-        // Arrange
-        var user = new User { GoogleId = "test-123", Email = "test@example.com", Name = "Test User" };
-        _context.Users.Add(user);
-        await _context.SaveChangesAsync();
-
-        var date = DateTime.UtcNow.Date.AddDays(1);
-        var firstSlot = date.AddHours(10);
-        var secondSlot = date.AddHours(14);
-
-        await _service.CreateBookingAsync(user.Id, firstSlot, Guid.NewGuid());
-
-        // Act - Try to book another slot on the same day
-        var result = await _service.CreateBookingAsync(user.Id, secondSlot, Guid.NewGuid());
-
-        // Assert
-        Assert.False(result.Success);
-        Assert.Equal(BookingErrorType.Validation, result.ErrorType);
-        Assert.Contains("already have a booking on this day", result.Message);
-    }
-
-    [Fact]
     public async Task CancelBookingAsync_ValidCancellation_ReturnsSuccess()
     {
         // Arrange

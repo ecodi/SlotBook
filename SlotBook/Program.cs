@@ -47,26 +47,29 @@ builder.Services.AddScoped<IBookingSpecification, WorkingHoursSpecification>();
 builder.Services.AddScoped<IBookingSpecification, WorkingDaysSpecification>();
 builder.Services.AddScoped<IBookingSpecification, SlotAlignmentSpecification>();
 
-// Add Authentication
-builder.Services.AddAuthentication(options =>
-    {
-        options.DefaultScheme = "Cookies";
-        options.DefaultChallengeScheme = "Google";
-    })
-    .AddCookie("Cookies", options =>
-    {
-        options.Cookie.HttpOnly = true;
-        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-        options.Cookie.SameSite = SameSiteMode.Strict;
-        options.ExpireTimeSpan = TimeSpan.FromHours(24);
-        options.SlidingExpiration = true;
-    })
-    .AddGoogle("Google", options =>
-    {
-        options.ClientId = builder.Configuration["Authentication:Google:ClientId"]!;
-        options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"]!;
-        options.SaveTokens = true;
-    });
+// Add Authentication (skip in Testing environment - handled by test infrastructure)
+if (builder.Environment.EnvironmentName != "Testing")
+{
+    builder.Services.AddAuthentication(options =>
+        {
+            options.DefaultScheme = "Cookies";
+            options.DefaultChallengeScheme = "Google";
+        })
+        .AddCookie("Cookies", options =>
+        {
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            options.Cookie.SameSite = SameSiteMode.Strict;
+            options.ExpireTimeSpan = TimeSpan.FromHours(24);
+            options.SlidingExpiration = true;
+        })
+        .AddGoogle("Google", options =>
+        {
+            options.ClientId = builder.Configuration["Authentication:Google:ClientId"]!;
+            options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"]!;
+            options.SaveTokens = true;
+        });
+}
 
 var app = builder.Build();
 
@@ -111,3 +114,6 @@ app.MapControllerRoute(
 
 
 app.Run();
+
+// Make Program class accessible to test project
+public partial class Program { }
