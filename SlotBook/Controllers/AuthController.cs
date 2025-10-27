@@ -19,8 +19,14 @@ public class AuthController : Controller
     }
 
     [HttpGet]
-    public IActionResult Login(string? returnUrl = null)
+    public IActionResult Login(string? returnUrl = null, bool sessionExpired = false)
     {
+        if (sessionExpired)
+        {
+            ViewBag.SessionExpired = true;
+            ViewBag.Message = "Your session has expired. Please log in again to continue.";
+        }
+
         var properties = new AuthenticationProperties
         {
             RedirectUri = Url.Action(nameof(GoogleResponse), new { returnUrl })
@@ -36,6 +42,7 @@ public class AuthController : Controller
         if (!authenticateResult.Succeeded)
         {
             _logger.LogWarning("Google authentication failed");
+            TempData["ErrorMessage"] = "Unable to log in with Google. Please try again later. If the problem persists, Google OAuth service may be temporarily unavailable.";
             return RedirectToAction("Index", "Home");
         }
 
@@ -47,6 +54,7 @@ public class AuthController : Controller
         if (string.IsNullOrEmpty(googleId) || string.IsNullOrEmpty(email) || string.IsNullOrEmpty(name))
         {
             _logger.LogWarning("Missing required claims from Google authentication");
+            TempData["ErrorMessage"] = "Unable to retrieve your Google account information. Please try logging in again.";
             return RedirectToAction("Index", "Home");
         }
 
@@ -73,7 +81,16 @@ public class AuthController : Controller
             _logger.LogInformation("User {Email} logged in", email);
         }
 
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error saving user data during authentication");
+            TempData["ErrorMessage"] = "An error occurred while creating your account. Please try again.";
+            return RedirectToAction("Index", "Home");
+        }
 
         return Redirect(returnUrl ?? "/Calendar");
     }

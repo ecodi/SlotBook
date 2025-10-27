@@ -1,15 +1,26 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "SlotBook - Simple Appointment Booking";
 }
 
-<div class="text-center mt-5">
-    <h1 class="display-4">Welcome to SlotBook</h1>
-    <p class="lead">A simple appointment booking system</p>
+<div class="text-center mt-5 pt-5">
+    <h1 class="display-3 fw-bold mb-4">Welcome to SlotBook</h1>
+    <p class="lead mb-5">Your simple, self-service appointment booking system. View available slots and book appointments in seconds.</p>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show mx-auto" style="max-width: 600px;" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
 
     @if (User.Identity?.IsAuthenticated == true)
     {
         <div class="mt-4">
-            <a class="btn btn-primary btn-lg" asp-controller="Calendar" asp-action="Index">
+            <a class="btn btn-primary btn-lg px-5 py-3"
+               asp-controller="Calendar"
+               asp-action="Index"
+               aria-label="Go to Weekly Calendar">
                 <i class="bi bi-calendar3"></i> Go to Calendar
             </a>
         </div>
@@ -17,8 +28,11 @@
     else
     {
         <div class="mt-4">
-            <a class="btn btn-primary btn-lg" asp-controller="Auth" asp-action="Login">
-                <i class="bi bi-google"></i> Login with Google to Get Started
+            <a class="btn btn-primary btn-lg px-5 py-3"
+               asp-controller="Auth"
+               asp-action="Login"
+               aria-label="Login with Google">
+                <i class="bi bi-google me-2"></i> Login with Google
             </a>
         </div>
     }

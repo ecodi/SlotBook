@@ -1,6 +1,87 @@
 ﻿@{
     ViewData["Title"] = "Privacy Policy";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="container mt-4">
+    <h1 class="mb-4">@ViewData["Title"]</h1>
+    <p class="text-muted"><small>Last Updated: January 2025</small></p>
+
+    <h2 class="h4 mt-4">1. Information We Collect</h2>
+    <p>When you use SlotBook, we collect the following information from your Google account:</p>
+    <ul>
+        <li><strong>Google ID:</strong> A unique identifier from your Google account</li>
+        <li><strong>Email Address:</strong> Your Google account email</li>
+        <li><strong>Display Name:</strong> Your name as it appears in your Google account</li>
+        <li><strong>Login Activity:</strong> Timestamps of when you log in and last accessed the system</li>
+    </ul>
+
+    <h2 class="h4 mt-4">2. How We Use Your Information</h2>
+    <p>We use your information solely for the following purposes:</p>
+    <ul>
+        <li>To authenticate you and provide access to the booking system</li>
+        <li>To identify your bookings and display them in your calendar</li>
+        <li>To track user activity for system operation purposes</li>
+        <li>To prevent double-booking and enforce booking rules</li>
+    </ul>
+
+    <h2 class="h4 mt-4">3. Data Storage and Retention</h2>
+    <p>Your data is stored in our secure database:</p>
+    <ul>
+        <li><strong>Location:</strong> Data is stored on our application server</li>
+        <li><strong>Retention:</strong> We store your data indefinitely while you use the service</li>
+        <li><strong>Bookings:</strong> All booking records are retained for historical tracking</li>
+        <li><strong>Authentication:</strong> We do not store Google access tokens beyond your active session</li>
+    </ul>
+
+    <h2 class="h4 mt-4">4. Data Sharing</h2>
+    <p>We do not share, sell, or distribute your personal information to third parties. Your booking information is only visible to:</p>
+    <ul>
+        <li>You (your own bookings)</li>
+        <li>Other users (who can see that time slots are taken, but not by whom)</li>
+        <li>System administrators (for support and maintenance purposes)</li>
+    </ul>
+
+    <h2 class="h4 mt-4">5. Your Rights</h2>
+    <p>Under applicable data protection laws (including GDPR), you have the following rights:</p>
+    <ul>
+        <li><strong>Access:</strong> You can request a copy of your personal data</li>
+        <li><strong>Correction:</strong> You can request correction of inaccurate data</li>
+        <li><strong>Deletion:</strong> You can request deletion of your account and data</li>
+        <li><strong>Portability:</strong> You can request your data in a portable format</li>
+    </ul>
+    <p>Note: The MVP version does not include self-service account deletion. Please contact the system administrator to exercise these rights.</p>
+
+    <h2 class="h4 mt-4">6. Security</h2>
+    <p>We implement appropriate security measures to protect your information:</p>
+    <ul>
+        <li>HTTPS encryption for all data transmission</li>
+        <li>Secure cookie configuration (HttpOnly, Secure, SameSite)</li>
+        <li>Google OAuth 2.0 for authentication</li>
+        <li>Database protection against SQL injection and unauthorized access</li>
+        <li>Security headers to prevent common web vulnerabilities</li>
+    </ul>
+
+    <h2 class="h4 mt-4">7. Cookies</h2>
+    <p>We use cookies to maintain your authentication session. These cookies:</p>
+    <ul>
+        <li>Are essential for the service to function</li>
+        <li>Expire after 24 hours of inactivity</li>
+        <li>Are deleted when you log out</li>
+        <li>Cannot be accessed by third-party websites</li>
+    </ul>
+
+    <h2 class="h4 mt-4">8. Third-Party Services</h2>
+    <p>SlotBook uses Google OAuth for authentication. Please review <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a> for information about how Google handles your data.</p>
+
+    <h2 class="h4 mt-4">9. Changes to This Policy</h2>
+    <p>We may update this privacy policy from time to time. We will notify users of any material changes by updating the "Last Updated" date at the top of this page.</p>
+
+    <h2 class="h4 mt-4">10. Contact</h2>
+    <p>If you have questions about this privacy policy or wish to exercise your data rights, please contact the system administrator.</p>
+
+    <div class="mt-5 mb-5">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+            <i class="bi bi-arrow-left"></i> Back to Home
+        </a>
+    </div>
+</div>

@@ -13,9 +13,11 @@
 </head>
 <body>
 <header>
-    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3" role="navigation">
         <div class="container-fluid">
-            <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">SlotBook</a>
+            <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="SlotBook Home">
+                <i class="bi bi-calendar-check me-2"></i><strong>SlotBook</strong>
+            </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                     aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -41,7 +43,12 @@
                     @if (User.Identity?.IsAuthenticated == true)
                     {
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Auth" asp-action="Logout">
+                            <span class="navbar-text me-3">
+                                Welcome, <strong>@User.Identity.Name</strong>
+                            </span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Auth" asp-action="Logout" aria-label="Logout">
                                 <i class="bi bi-box-arrow-right"></i> Logout
                             </a>
                         </li>
@@ -49,7 +56,7 @@
                     else
                     {
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Auth" asp-action="Login">
+                            <a class="nav-link text-dark" asp-controller="Auth" asp-action="Login" aria-label="Login with Google">
                                 <i class="bi bi-google"></i> Login with Google
                             </a>
                         </li>
@@ -59,6 +66,26 @@
         </div>
     </nav>
 </header>
+
+<!-- Session Expiration Modal -->
+<div class="modal fade" id="sessionExpiredModal" tabindex="-1" aria-labelledby="sessionExpiredModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title" id="sessionExpiredModalLabel">
+                    <i class="bi bi-exclamation-triangle"></i> Session Expired
+                </h5>
+            </div>
+            <div class="modal-body">
+                <p>Your session has expired. Please log in again to continue.</p>
+            </div>
+            <div class="modal-footer">
+                <a href="/Auth/Login" class="btn btn-primary">Login Again</a>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="container">
     <main role="main" class="pb-3">
         @RenderBody()

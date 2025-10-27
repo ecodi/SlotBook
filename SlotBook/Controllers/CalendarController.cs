@@ -30,10 +30,11 @@ public class CalendarController : Controller
     [HttpGet]
     public async Task<IActionResult> Index(int weekOffset = 0)
     {
-        // Validate weekOffset
-        if (weekOffset < -52 || weekOffset > _settings.MaxWeeksInFuture)
+        // Validate weekOffset - allow past weeks (negative values) per PRD US-006
+        // Constrain future navigation to MaxWeeksInFuture
+        if (weekOffset > _settings.MaxWeeksInFuture)
         {
-            weekOffset = 0; // Default to current week
+            weekOffset = _settings.MaxWeeksInFuture;
         }
 
         var googleId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -138,7 +139,9 @@ public class CalendarController : Controller
             WeekEndDate = weekEndDate,
             Days = days,
             CurrentWeekOffset = weekOffset,
-            CanNavigatePrevious = weekOffset > -52,
+            // Always allow previous navigation to view past booking history per PRD US-006
+            CanNavigatePrevious = true,
+            // Next available when weekOffset < MaxWeeksInFuture
             CanNavigateNext = weekOffset < _settings.MaxWeeksInFuture,
             TimeDisplayFormat = _settings.TimeDisplayFormat
         };
@@ -230,6 +233,11 @@ public class CalendarController : Controller
             await _context.SaveChangesAsync();
             _logger.LogInformation("User {Email} booked slot at {DateTime}", user.Email, request.SlotDateTime);
             return Ok(new { success = true, message = "Slot booked successfully!", bookingId = booking.Id });
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            _logger.LogWarning(ex, "Concurrency conflict when booking slot at {DateTime}", request.SlotDateTime);
+            return Conflict(new { success = false, message = "This slot was just booked by another user" });
         }
         catch (DbUpdateException ex) when (ex.InnerException is SqliteException sqliteEx)
         {
