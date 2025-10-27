@@ -56,14 +56,24 @@ public class BookingService : IBookingService
             }
         }
 
-        // Check one booking per day constraint
+        // Check if user already booked this exact slot (idempotent behavior)
+        var existingSlotBooking = await _context.Bookings
+            .FirstOrDefaultAsync(b => b.UserId == userId && b.SlotDateTime == slotDateTime);
+
+        if (existingSlotBooking != null)
+        {
+            _logger.LogInformation("User {UserId} attempted to book already-booked slot at {DateTime}", userId, slotDateTime);
+            return BookingResult.Ok(existingSlotBooking.Id, "You have already booked this slot");
+        }
+
+        // Check one booking per day constraint (different slot on same day)
         var bookingDate = slotDateTime.Date;
         var existingBookingForDay = await _context.Bookings
             .AnyAsync(b => b.UserId == userId && b.SlotDateTime.Date == bookingDate);
 
         if (existingBookingForDay)
         {
-            return BookingResult.Fail("You already have a booking on this day", BookingErrorType.Validation);
+            return BookingResult.Fail("You already have a different booking on this day", BookingErrorType.Validation);
         }
 
         try

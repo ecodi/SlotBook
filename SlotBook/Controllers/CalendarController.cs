@@ -82,6 +82,36 @@ public class CalendarController : Controller
         };
     }
 
+    [HttpGet]
+    public async Task<IActionResult> GetSlotStatus(DateTime slotDateTime)
+    {
+        var user = await GetAuthenticatedUserAsync();
+        if (user == null)
+        {
+            return Unauthorized(new { success = false, message = "User not authenticated" });
+        }
+
+        var booking = await _context.Bookings
+            .FirstOrDefaultAsync(b => b.SlotDateTime == slotDateTime);
+
+        if (booking == null)
+        {
+            return Ok(new {
+                success = true,
+                status = "available",
+                bookingId = (int?)null,
+                isMyBooking = false
+            });
+        }
+
+        return Ok(new {
+            success = true,
+            status = booking.UserId == user.Id ? "myBooking" : "taken",
+            bookingId = booking.Id,
+            isMyBooking = booking.UserId == user.Id
+        });
+    }
+
     private async Task<User?> GetAuthenticatedUserAsync()
     {
         var googleId = User.FindFirstValue(ClaimTypes.NameIdentifier);

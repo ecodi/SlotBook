@@ -6,7 +6,8 @@ const CalendarModule = (function () {
     const CONFIG = {
         apiEndpoints: {
             book: '/Calendar/Book',
-            cancel: '/Calendar/Cancel'
+            cancel: '/Calendar/Cancel',
+            getSlotStatus: '/Calendar/GetSlotStatus'
         },
         httpStatus: {
             unauthorized: 401,
@@ -35,6 +36,14 @@ const CalendarModule = (function () {
                 method: 'POST',
                 headers: CONFIG.headers,
                 body: JSON.stringify({ bookingId })
+            });
+        },
+
+        async getSlotStatus(slotDateTime) {
+            const params = new URLSearchParams({ slotDateTime });
+            return fetch(`${CONFIG.apiEndpoints.getSlotStatus}?${params}`, {
+                method: 'GET',
+                headers: CONFIG.headers
             });
         }
     };
@@ -87,6 +96,12 @@ const CalendarModule = (function () {
             }
         },
 
+        updateSlotAsTaken(cell) {
+            cell.classList.remove('available', 'my-booking');
+            cell.classList.add('taken');
+            cell.innerHTML = '<span class="text-muted" aria-label="Slot taken by another user">Taken</span>';
+        },
+
         showToast(message, type) {
             const toastElement = document.getElementById('toast');
             const toastMessage = document.getElementById('toast-message');
@@ -110,12 +125,17 @@ const CalendarModule = (function () {
                 toastElement.classList.add('bg-danger', 'text-white');
             }
 
-            // Show toast using Bootstrap
+            // Show toast using Bootstrap with custom event handlers to prevent premature hiding
             const toast = new bootstrap.Toast(toastElement, {
-                autohide: true,
-                delay: CONFIG.toastDelay
+                autohide: false // Disable autohide initially
             });
+
             toast.show();
+
+            // Manually control the hide after delay, ignoring mouse interactions
+            setTimeout(() => {
+                toast.hide();
+            }, CONFIG.toastDelay);
         },
 
         showSessionExpiredModal() {
@@ -126,18 +146,37 @@ const CalendarModule = (function () {
 
     // Response Handlers
     const ResponseHandler = {
-        handleResponse(response) {
+        async handleResponse(response, slotDateTime = null, cell = null) {
             if (response.status === CONFIG.httpStatus.unauthorized) {
                 UI.showSessionExpiredModal();
                 return null;
             }
 
             if (response.status === CONFIG.httpStatus.conflict || response.status === CONFIG.httpStatus.notFound) {
-                return response.json().then(data => {
-                    UI.showToast(data.message || 'Operation failed', 'error');
-                    setTimeout(() => window.location.reload(), CONFIG.reloadDelay);
-                    return null;
-                });
+                const data = await response.json();
+                UI.showToast(data.message || 'Operation failed', 'error');
+
+                // If we have slot info, refresh its state immediately
+                if (slotDateTime && cell) {
+                    try {
+                        const statusResponse = await API.getSlotStatus(slotDateTime);
+                        if (statusResponse.ok) {
+                            const statusData = await statusResponse.json();
+                            if (statusData.success) {
+                                if (statusData.status === 'taken') {
+                                    UI.updateSlotAsTaken(cell);
+                                } else if (statusData.status === 'myBooking') {
+                                    UI.updateSlotAsBooked(cell, statusData.bookingId);
+                                }
+                            }
+                        }
+                    } catch (err) {
+                        console.error('Failed to refresh slot status:', err);
+                    }
+                }
+
+                setTimeout(() => window.location.reload(), CONFIG.reloadDelay);
+                return null;
             }
 
             return response.json();
@@ -163,14 +202,14 @@ const CalendarModule = (function () {
     async function bookSlot(slotDateTime, button) {
         UI.disableButton(button, 'Booking...');
         const idempotencyKey = generateIdempotencyKey();
+        const cell = button.closest('.slot-cell');
 
         try {
             const response = await API.book(slotDateTime, idempotencyKey);
-            const data = await ResponseHandler.handleResponse(response);
+            const data = await ResponseHandler.handleResponse(response, slotDateTime, cell);
 
             if (data && data.success) {
                 UI.showToast(data.message, 'success');
-                const cell = button.closest('.slot-cell');
                 UI.updateSlotAsBooked(cell, data.bookingId);
             } else if (data) {
                 UI.showToast(data.message, 'error');
