@@ -2,7 +2,7 @@
 
 [![.NET 9](https://img.shields.io/badge/.NET-9.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Pull Request Validation](https://github.com/yourusername/slotbook/actions/workflows/pull-request.yml/badge.svg)](https://github.com/yourusername/slotbook/actions/workflows/pull-request.yml)
+[![Pull Request Validation](https://github.com/ecodi/slotbook/actions/workflows/pull-request.yml/badge.svg)](https://github.com/ecodi/slotbook/actions/workflows/pull-request.yml)
 
 A lightweight, self-service appointment booking system built with ASP.NET Core 9.0 MVC that eliminates the friction of manual appointment scheduling through phone calls and emails.
 
@@ -108,7 +108,7 @@ The system is designed for simplicity, targeting up to 10 concurrent users with 
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/slotbook.git
+   git clone https://github.com/ecodi/slotbook.git
    cd slotbook
    ```
 
