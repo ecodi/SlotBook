@@ -16,12 +16,14 @@
 
 <td class="slot-cell text-center @cssClass"
     data-datetime="@slot.SlotDateTime.ToString("o")"
+    data-slot-time="@slot.SlotDateTime.ToString("yyyy-MM-ddTHH:mm")"
     data-booking-id="@(slot.BookingId ?? 0)"
     @if (slot.Status == SlotStatus.Disabled) { <text>aria-disabled="true"</text> }>
     @if (slot.Status == SlotStatus.MyBooking)
     {
         <button class="btn btn-sm btn-success cancel-btn"
                 data-booking-id="@slot.BookingId"
+                data-testid="cancel-booking-btn"
                 aria-label="Cancel booking for @day.DayName @slot.DisplayTime">
             <i class="bi bi-trash"></i> Cancel
         </button>
@@ -38,6 +40,7 @@
     {
         <button class="btn btn-sm btn-outline-primary book-btn"
                 data-datetime="@slot.SlotDateTime.ToString("o")"
+                data-testid="book-slot-btn"
                 aria-label="Book slot for @day.DayName @slot.DisplayTime">
             <i class="bi bi-plus-circle"></i> Book
         </button>

@@ -6,13 +6,14 @@
         {
             <a href="@Url.Action("Index", new { weekOffset = Model.CurrentWeekOffset - 1 })"
                class="btn btn-outline-secondary"
+               data-testid="previous-week"
                aria-label="Previous Week">
                 <i class="bi bi-chevron-left"></i> Previous
             </a>
         }
         else
         {
-            <button class="btn btn-outline-secondary" disabled aria-disabled="true">
+            <button class="btn btn-outline-secondary" data-testid="previous-week" disabled aria-disabled="true">
                 <i class="bi bi-chevron-left"></i> Previous
             </button>
         }
@@ -28,13 +29,14 @@
         {
             <a href="@Url.Action("Index", new { weekOffset = Model.CurrentWeekOffset + 1 })"
                class="btn btn-outline-secondary"
+               data-testid="next-week"
                aria-label="Next Week">
                 Next <i class="bi bi-chevron-right"></i>
             </a>
         }
         else
         {
-            <button class="btn btn-outline-secondary" disabled aria-disabled="true" title="Cannot book beyond 12 weeks in the future">
+            <button class="btn btn-outline-secondary" data-testid="next-week" disabled aria-disabled="true" title="Cannot book beyond 12 weeks in the future">
                 Next <i class="bi bi-chevron-right"></i>
             </button>
         }

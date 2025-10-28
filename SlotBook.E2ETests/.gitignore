@@ -1,0 +1,15 @@
+# Playwright artifacts
+screenshots/
+videos/
+traces/
+
+# Test results
+TestResults/
+*.trx
+
+# Playwright browsers cache (global, not project-specific)
+# ~/.cache/ms-playwright
+
+# Build outputs
+bin/
+obj/

@@ -6,6 +6,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SlotBook.Tests", "SlotBook.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SlotBook.IntegrationTests", "SlotBook.IntegrationTests\SlotBook.IntegrationTests.csproj", "{2B89C392-DAEF-41D2-8995-C55D7FF75E12}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SlotBook.E2ETests", "SlotBook.E2ETests\SlotBook.E2ETests.csproj", "{2BDF1F10-1B81-4AA4-ADB7-66AA2743B512}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -24,5 +26,9 @@ Global
 		{2B89C392-DAEF-41D2-8995-C55D7FF75E12}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2B89C392-DAEF-41D2-8995-C55D7FF75E12}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2B89C392-DAEF-41D2-8995-C55D7FF75E12}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2BDF1F10-1B81-4AA4-ADB7-66AA2743B512}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2BDF1F10-1B81-4AA4-ADB7-66AA2743B512}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2BDF1F10-1B81-4AA4-ADB7-66AA2743B512}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2BDF1F10-1B81-4AA4-ADB7-66AA2743B512}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

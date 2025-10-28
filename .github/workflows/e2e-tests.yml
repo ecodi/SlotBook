@@ -1,0 +1,61 @@
+name: E2E Tests
+
+on:
+  push:
+    branches: [ master, main, develop ]
+  pull_request:
+    branches: [ master, main, develop ]
+  workflow_dispatch:
+
+jobs:
+  e2e-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build solution
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Build E2E test project
+        run: dotnet build SlotBook.E2ETests/SlotBook.E2ETests.csproj --no-restore --configuration Release
+
+      - name: Install Playwright browsers
+        run: |
+          cd SlotBook.E2ETests
+          pwsh bin/Release/net9.0/playwright.ps1 install --with-deps chromium
+
+      - name: Run E2E tests
+        run: dotnet test SlotBook.E2ETests/SlotBook.E2ETests.csproj --no-build --configuration Release --logger "trx;LogFileName=e2e-results.trx" --logger "console;verbosity=detailed"
+        env:
+          ASPNETCORE_ENVIRONMENT: Testing
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-results
+          path: '**/TestResults/*.trx'
+
+      - name: Upload Playwright screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-screenshots
+          path: SlotBook.E2ETests/screenshots/
+
+      - name: Upload Playwright videos
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-videos
+          path: SlotBook.E2ETests/videos/

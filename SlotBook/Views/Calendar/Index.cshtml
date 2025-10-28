@@ -3,11 +3,11 @@
     ViewData["Title"] = "Weekly Calendar";
 }
 
-<div class="container mt-4">
+<div class="container mt-4" data-testid="calendar-view">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h2">Weekly Calendar</h1>
         <div class="text-end">
-            <h2 class="h4 mb-0">@Model.WeekStartDate.ToString("MMMM d") - @Model.WeekEndDate.AddDays(-1).ToString("MMMM d, yyyy")</h2>
+            <h2 class="h4 mb-0" data-testid="week-display">@Model.WeekStartDate.ToString("MMMM d") - @Model.WeekEndDate.AddDays(-1).ToString("MMMM d, yyyy")</h2>
             <p class="text-muted mb-0"><small><i class="bi bi-clock"></i> All times in UTC</small></p>
         </div>
     </div>

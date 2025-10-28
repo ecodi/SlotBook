@@ -11,16 +11,24 @@ public class AuthController : Controller
 {
     private readonly ApplicationDbContext _context;
     private readonly ILogger<AuthController> _logger;
+    private readonly IWebHostEnvironment _environment;
 
-    public AuthController(ApplicationDbContext context, ILogger<AuthController> logger)
+    public AuthController(ApplicationDbContext context, ILogger<AuthController> logger, IWebHostEnvironment environment)
     {
         _context = context;
         _logger = logger;
+        _environment = environment;
     }
 
     [HttpGet]
     public IActionResult Login(string? returnUrl = null, bool sessionExpired = false)
     {
+        // In Testing environment, redirect to test-login
+        if (_environment.IsEnvironment("Testing"))
+        {
+            return Redirect("/test-login?email=testuser@example.com&name=Test+User");
+        }
+
         if (sessionExpired)
         {
             ViewBag.SessionExpired = true;

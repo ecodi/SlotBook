@@ -23,9 +23,19 @@ builder.Services.AddOptions<BookingSettings>()
 
 builder.Services.AddSingleton<IValidateOptions<BookingSettings>, BookingSettingsValidator>();
 
-// Add DbContext with SQLite
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+// Add DbContext
+if (builder.Environment.EnvironmentName == "Testing")
+{
+    // Use in-memory database for E2E tests
+    builder.Services.AddDbContext<ApplicationDbContext>(options =>
+        options.UseInMemoryDatabase("E2ETestDb"));
+}
+else
+{
+    // Use SQLite for Development/Production
+    builder.Services.AddDbContext<ApplicationDbContext>(options =>
+        options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+}
 
 // Register Business Services
 builder.Services.AddScoped<IBookingService, BookingService>();
@@ -47,9 +57,27 @@ builder.Services.AddScoped<IBookingSpecification, WorkingHoursSpecification>();
 builder.Services.AddScoped<IBookingSpecification, WorkingDaysSpecification>();
 builder.Services.AddScoped<IBookingSpecification, SlotAlignmentSpecification>();
 
-// Add Authentication (skip in Testing environment - handled by test infrastructure)
-if (builder.Environment.EnvironmentName != "Testing")
+// Add Authentication
+if (builder.Environment.EnvironmentName == "Testing")
 {
+    // Testing environment: Cookie auth only (TestAuthController handles login)
+    builder.Services.AddAuthentication(options =>
+        {
+            options.DefaultScheme = "Cookies";
+        })
+        .AddCookie("Cookies", options =>
+        {
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.None; // Allow HTTP in tests
+            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.ExpireTimeSpan = TimeSpan.FromHours(24);
+            options.SlidingExpiration = true;
+            options.LoginPath = "/test-login"; // Redirect to test login
+        });
+}
+else
+{
+    // Production/Development: Cookie auth + Google OAuth
     builder.Services.AddAuthentication(options =>
         {
             options.DefaultScheme = "Cookies";
@@ -89,7 +117,11 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+// Don't redirect to HTTPS in Testing environment
+if (app.Environment.EnvironmentName != "Testing")
+{
+    app.UseHttpsRedirection();
+}
 
 // Add security headers
 app.Use(async (context, next) =>
@@ -99,6 +131,12 @@ app.Use(async (context, next) =>
     context.Response.Headers.Append("X-XSS-Protection", "1; mode=block");
     await next();
 });
+
+// Enable static files for Testing environment
+if (app.Environment.EnvironmentName == "Testing")
+{
+    app.UseStaticFiles(); // Serve wwwroot files
+}
 
 app.UseRouting();
 
