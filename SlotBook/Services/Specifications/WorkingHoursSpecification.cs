@@ -10,12 +10,12 @@ public class WorkingHoursSpecification : IBookingSpecification
         var startTime = TimeSpan.Parse(settings.WorkingHours.StartTime);
         var endTime = TimeSpan.Parse(settings.WorkingHours.EndTime);
         var slotTime = booking.SlotDateTime.TimeOfDay;
-        
+
         if (slotTime < startTime || slotTime >= endTime)
         {
             return ValidationResult.Fail($"Slot is outside working hours ({settings.WorkingHours.StartTime} - {settings.WorkingHours.EndTime})");
         }
-        
+
         return ValidationResult.Success();
     }
 }

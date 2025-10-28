@@ -70,11 +70,11 @@ public class EdgeCaseIntegrationTests : IntegrationTestBase
 
         await Seeder.SeedBookingAsync(user.Id, midnightSlot);
 
-var client = CreateAuthenticatedClient(
-            "test-midnight",
-            "midnight@example.com",
-            "Midnight User"
-        );
+        var client = CreateAuthenticatedClient(
+                    "test-midnight",
+                    "midnight@example.com",
+                    "Midnight User"
+                );
 
         // Act - Try to book another slot on the same day
         var anotherSlot = midnightSlot.AddHours(9);
@@ -157,11 +157,11 @@ var client = CreateAuthenticatedClient(
         // Ensure the DateTime is explicitly UTC
         utcSlot = DateTime.SpecifyKind(utcSlot, DateTimeKind.Utc);
 
-var client = CreateAuthenticatedClient(
-            "test-timezone",
-            "timezone@example.com",
-            "Timezone User"
-        );
+        var client = CreateAuthenticatedClient(
+                    "test-timezone",
+                    "timezone@example.com",
+                    "Timezone User"
+                );
 
         // Act - Book slot
         var bookResponse = await client.PostAsJsonAsync("/Calendar/Book", new

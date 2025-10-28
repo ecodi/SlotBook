@@ -86,10 +86,10 @@ public class CalendarService : ICalendarService
     }
 
     private List<SlotViewModel> GenerateSlots(
-        DateTime date, 
-        TimeSpan startTime, 
-        TimeSpan endTime, 
-        List<Booking> allBookings, 
+        DateTime date,
+        TimeSpan startTime,
+        TimeSpan endTime,
+        List<Booking> allBookings,
         int userId,
         DateTime currentTime)
     {

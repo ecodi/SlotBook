@@ -11,7 +11,7 @@ public class FutureDateSpecification : IBookingSpecification
         {
             return ValidationResult.Fail("Cannot book slots in the past or current time");
         }
-        
+
         return ValidationResult.Success();
     }
 }

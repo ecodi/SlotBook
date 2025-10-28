@@ -11,7 +11,7 @@ public class SlotAlignmentSpecification : IBookingSpecification
         {
             return ValidationResult.Fail($"Invalid slot time (must align with {settings.SlotLengthMinutes}-minute intervals)");
         }
-        
+
         return ValidationResult.Success();
     }
 }

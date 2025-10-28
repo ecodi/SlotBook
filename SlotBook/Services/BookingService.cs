@@ -83,7 +83,7 @@ public class BookingService : IBookingService
 
             var user = await _context.Users.FindAsync(userId);
             _logger.LogInformation("User {Email} booked slot at {DateTime}", user?.Email, slotDateTime);
-            
+
             return BookingResult.Ok(booking.Id, "Slot booked successfully!");
         }
         catch (DbUpdateConcurrencyException ex)
@@ -119,7 +119,7 @@ public class BookingService : IBookingService
     public async Task<BookingResult> CancelBookingAsync(int userId, int bookingId)
     {
         var booking = await _context.Bookings.FindAsync(bookingId);
-        
+
         if (booking == null)
         {
             return BookingResult.Fail("Booking not found", BookingErrorType.NotFound);
@@ -143,7 +143,7 @@ public class BookingService : IBookingService
 
             var user = await _context.Users.FindAsync(userId);
             _logger.LogInformation("User {Email} cancelled booking {BookingId}", user?.Email, bookingId);
-            
+
             return BookingResult.Ok(bookingId, "Booking canceled successfully!");
         }
         catch (DbUpdateConcurrencyException ex)

@@ -67,11 +67,11 @@ public class BookingCreationIntegrationTests : IntegrationTestBase
         // First booking
         await Seeder.SeedBookingAsync(user.Id, futureSlot, idempotencyKey);
 
-var client = CreateAuthenticatedClient(
-            "test-idempotency",
-            "idempotency@example.com",
-            "Idempotency User"
-        );
+        var client = CreateAuthenticatedClient(
+                    "test-idempotency",
+                    "idempotency@example.com",
+                    "Idempotency User"
+                );
 
         // Act - Retry same request
         var response = await client.PostAsJsonAsync("/Calendar/Book", new
@@ -108,11 +108,11 @@ var client = CreateAuthenticatedClient(
         // Book first slot
         await Seeder.SeedBookingAsync(user.Id, slot1);
 
-var client = CreateAuthenticatedClient(
-            "test-one-per-day",
-            "oneperday@example.com",
-            "One Per Day User"
-        );
+        var client = CreateAuthenticatedClient(
+                    "test-one-per-day",
+                    "oneperday@example.com",
+                    "One Per Day User"
+                );
 
         // Act - Attempt second slot on same day
         var response = await client.PostAsJsonAsync("/Calendar/Book", new
@@ -139,11 +139,11 @@ var client = CreateAuthenticatedClient(
             "Past Date User"
         );
 
-var client = CreateAuthenticatedClient(
-            "test-past-date",
-            "pastdate@example.com",
-            "Past Date User"
-        );
+        var client = CreateAuthenticatedClient(
+                    "test-past-date",
+                    "pastdate@example.com",
+                    "Past Date User"
+                );
 
         var pastSlot = DateTime.UtcNow.AddDays(-1);
 
@@ -171,11 +171,11 @@ var client = CreateAuthenticatedClient(
             "Beyond Max User"
         );
 
-var client = CreateAuthenticatedClient(
-            "test-beyond-max",
-            "beyondmax@example.com",
-            "Beyond Max User"
-        );
+        var client = CreateAuthenticatedClient(
+                    "test-beyond-max",
+                    "beyondmax@example.com",
+                    "Beyond Max User"
+                );
 
         // 13 weeks in future (exceeds 12-week limit)
         var farFutureSlot = DateTime.UtcNow.AddDays(13 * 7).AddHours(9);
@@ -204,11 +204,11 @@ var client = CreateAuthenticatedClient(
             "Working Hours User"
         );
 
-var client = CreateAuthenticatedClient(
-            "test-working-hours",
-            "workinghours@example.com",
-            "Working Hours User"
-        );
+        var client = CreateAuthenticatedClient(
+                    "test-working-hours",
+                    "workinghours@example.com",
+                    "Working Hours User"
+                );
 
         // Slot at 08:00 (before 09:00 start)
         var earlySlot = GetNextWeekday(DateTime.UtcNow.AddDays(1), DayOfWeek.Monday).AddHours(8);
@@ -237,11 +237,11 @@ var client = CreateAuthenticatedClient(
             "Working Days User"
         );
 
-var client = CreateAuthenticatedClient(
-            "test-working-days",
-            "workingdays@example.com",
-            "Working Days User"
-        );
+        var client = CreateAuthenticatedClient(
+                    "test-working-days",
+                    "workingdays@example.com",
+                    "Working Days User"
+                );
 
         // Slot on Saturday
         var saturdaySlot = GetNextWeekday(DateTime.UtcNow.AddDays(1), DayOfWeek.Saturday).AddHours(9);
@@ -270,11 +270,11 @@ var client = CreateAuthenticatedClient(
             "Alignment User"
         );
 
-var client = CreateAuthenticatedClient(
-            "test-alignment",
-            "alignment@example.com",
-            "Alignment User"
-        );
+        var client = CreateAuthenticatedClient(
+                    "test-alignment",
+                    "alignment@example.com",
+                    "Alignment User"
+                );
 
         // Slot at 09:15 (not aligned to 30-min slots)
         var misalignedSlot = GetNextWeekday(DateTime.UtcNow.AddDays(1), DayOfWeek.Monday)

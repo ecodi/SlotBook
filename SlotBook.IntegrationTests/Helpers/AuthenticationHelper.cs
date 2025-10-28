@@ -39,7 +39,7 @@ public class TestAuthHandler : AuthenticationHandler<AuthenticationSchemeOptions
     {
         Logger.LogInformation("TestAuthHandler.HandleAuthenticateAsync called");
         Logger.LogInformation($"Authorization header present: {Request.Headers.ContainsKey("Authorization")}");
-        
+
         if (!Request.Headers.ContainsKey("Authorization"))
         {
             Logger.LogWarning("No Authorization header found");

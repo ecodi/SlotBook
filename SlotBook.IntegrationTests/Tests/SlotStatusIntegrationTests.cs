@@ -19,11 +19,11 @@ public class SlotStatusIntegrationTests : IntegrationTestBase
             "Status Available User"
         );
 
-var client = CreateAuthenticatedClient(
-            "test-status-available",
-            "statusavailable@example.com",
-            "Status Available User"
-        );
+        var client = CreateAuthenticatedClient(
+                    "test-status-available",
+                    "statusavailable@example.com",
+                    "Status Available User"
+                );
 
         var futureSlot = GetNextWeekday(DateTime.UtcNow.AddDays(1), DayOfWeek.Monday).AddHours(9);
 
@@ -54,11 +54,11 @@ var client = CreateAuthenticatedClient(
         var futureSlot = GetNextWeekday(DateTime.UtcNow.AddDays(1), DayOfWeek.Monday).AddHours(9);
         var booking = await Seeder.SeedBookingAsync(user.Id, futureSlot);
 
-var client = CreateAuthenticatedClient(
-            "test-status-mybooking",
-            "statusmybooking@example.com",
-            "Status MyBooking User"
-        );
+        var client = CreateAuthenticatedClient(
+                    "test-status-mybooking",
+                    "statusmybooking@example.com",
+                    "Status MyBooking User"
+                );
 
         // Act
         var response = await client.GetAsync($"/Calendar/GetSlotStatus?slotDateTime={futureSlot:O}");

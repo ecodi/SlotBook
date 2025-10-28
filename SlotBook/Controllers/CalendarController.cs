@@ -96,7 +96,8 @@ public class CalendarController : Controller
 
         if (booking == null)
         {
-            return Ok(new {
+            return Ok(new
+            {
                 success = true,
                 status = "available",
                 bookingId = (int?)null,
@@ -104,7 +105,8 @@ public class CalendarController : Controller
             });
         }
 
-        return Ok(new {
+        return Ok(new
+        {
             success = true,
             status = booking.UserId == user.Id ? "myBooking" : "taken",
             bookingId = booking.Id,

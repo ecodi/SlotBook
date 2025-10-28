@@ -22,11 +22,11 @@ public class CancellationIntegrationTests : IntegrationTestBase
         var futureSlot = GetNextWeekday(DateTime.UtcNow.AddDays(1), DayOfWeek.Monday).AddHours(9);
         var booking = await Seeder.SeedBookingAsync(user.Id, futureSlot);
 
-var client = CreateAuthenticatedClient(
-            "test-cancel-success",
-            "cancelsuccess@example.com",
-            "Cancel Success User"
-        );
+        var client = CreateAuthenticatedClient(
+                    "test-cancel-success",
+                    "cancelsuccess@example.com",
+                    "Cancel Success User"
+                );
 
         // Act
         var response = await client.PostAsJsonAsync("/Calendar/Cancel", new
@@ -56,11 +56,11 @@ var client = CreateAuthenticatedClient(
             "Cancel NotFound User"
         );
 
-var client = CreateAuthenticatedClient(
-            "test-cancel-notfound",
-            "cancelnotfound@example.com",
-            "Cancel NotFound User"
-        );
+        var client = CreateAuthenticatedClient(
+                    "test-cancel-notfound",
+                    "cancelnotfound@example.com",
+                    "Cancel NotFound User"
+                );
 
         // Act
         var response = await client.PostAsJsonAsync("/Calendar/Cancel", new
@@ -87,7 +87,7 @@ var client = CreateAuthenticatedClient(
         var booking = await Seeder.SeedBookingAsync(user1.Id, futureSlot);
 
 
-        var client = CreateAuthenticatedClient( "user2", "user2@example.com", "User 2");
+        var client = CreateAuthenticatedClient("user2", "user2@example.com", "User 2");
 
         // Act
         var response = await client.PostAsJsonAsync("/Calendar/Cancel", new
@@ -120,11 +120,11 @@ var client = CreateAuthenticatedClient(
         var pastSlot = DateTime.UtcNow.AddDays(-1);
         var booking = await Seeder.SeedBookingAsync(user.Id, pastSlot);
 
-var client = CreateAuthenticatedClient(
-            "test-cancel-past",
-            "cancelpast@example.com",
-            "Cancel Past User"
-        );
+        var client = CreateAuthenticatedClient(
+                    "test-cancel-past",
+                    "cancelpast@example.com",
+                    "Cancel Past User"
+                );
 
         // Act
         var response = await client.PostAsJsonAsync("/Calendar/Cancel", new

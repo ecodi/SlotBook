@@ -13,7 +13,7 @@ namespace SlotBook.IntegrationTests.Fixtures;
 public class CustomWebApplicationFactory : WebApplicationFactory<Program>
 {
     private readonly string _databaseName = $"TestDb_{Guid.NewGuid()}";
-    
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         // Add test configuration with dummy Google OAuth credentials

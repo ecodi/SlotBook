@@ -12,14 +12,14 @@ public class BookingResult
     public string Message { get; set; } = string.Empty;
     public int? BookingId { get; set; }
     public BookingErrorType? ErrorType { get; set; }
-    
+
     public static BookingResult Ok(int bookingId, string message) => new()
     {
         Success = true,
         BookingId = bookingId,
         Message = message
     };
-    
+
     public static BookingResult Fail(string message, BookingErrorType errorType) => new()
     {
         Success = false,

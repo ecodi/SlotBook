@@ -17,11 +17,11 @@ public class CalendarIntegrationTests : IntegrationTestBase
             "Calendar User"
         );
 
-var client = CreateAuthenticatedClient(
-            "test-calendar-user",
-            "calendar@example.com",
-            "Calendar User"
-        );
+        var client = CreateAuthenticatedClient(
+                    "test-calendar-user",
+                    "calendar@example.com",
+                    "Calendar User"
+                );
 
         // Act
         var response = await client.GetAsync("/Calendar?weekOffset=0");
@@ -47,11 +47,11 @@ var client = CreateAuthenticatedClient(
             "Nav Future User"
         );
 
-var client = CreateAuthenticatedClient(
-            "test-nav-future",
-            "navfuture@example.com",
-            "Nav Future User"
-        );
+        var client = CreateAuthenticatedClient(
+                    "test-nav-future",
+                    "navfuture@example.com",
+                    "Nav Future User"
+                );
 
         // Act & Assert - Week 1
         var response1 = await client.GetAsync("/Calendar?weekOffset=1");
@@ -76,11 +76,11 @@ var client = CreateAuthenticatedClient(
             "Nav Past User"
         );
 
-var client = CreateAuthenticatedClient(
-            "test-nav-past",
-            "navpast@example.com",
-            "Nav Past User"
-        );
+        var client = CreateAuthenticatedClient(
+                    "test-nav-past",
+                    "navpast@example.com",
+                    "Nav Past User"
+                );
 
         // Act & Assert - Previous week
         var response1 = await client.GetAsync("/Calendar?weekOffset=-1");
@@ -106,11 +106,11 @@ var client = CreateAuthenticatedClient(
         var bookingDateTime = new DateTime(nextMonday.Year, nextMonday.Month, nextMonday.Day, 9, 0, 0, DateTimeKind.Utc);
         await Seeder.SeedBookingAsync(user.Id, bookingDateTime);
 
-var client = CreateAuthenticatedClient(
-            "test-mybooking",
-            "mybooking@example.com",
-            "My Booking User"
-        );
+        var client = CreateAuthenticatedClient(
+                    "test-mybooking",
+                    "mybooking@example.com",
+                    "My Booking User"
+                );
 
         // Act
         var response = await client.GetAsync("/Calendar?weekOffset=1");
@@ -172,11 +172,11 @@ var client = CreateAuthenticatedClient(
             "Available User"
         );
 
-var client = CreateAuthenticatedClient(
-            "test-available",
-            "available@example.com",
-            "Available User"
-        );
+        var client = CreateAuthenticatedClient(
+                    "test-available",
+                    "available@example.com",
+                    "Available User"
+                );
 
         // Act - View calendar with no bookings
         var response = await client.GetAsync("/Calendar?weekOffset=1");
