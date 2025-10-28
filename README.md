@@ -364,8 +364,3 @@ dotnet clean
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
----
-
-**Built with ❤️ using ASP.NET Core 9.0**
-
-*All times displayed in UTC*
