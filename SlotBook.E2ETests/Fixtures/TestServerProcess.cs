@@ -148,25 +148,50 @@ public class TestServerProcess : IAsyncDisposable
     }
 
     /// <summary>
-    /// Stops the server process.
+    /// Stops the server process and ensures all resources are cleaned up.
     /// </summary>
     public async ValueTask DisposeAsync()
     {
-        if (_serverProcess != null && !_serverProcess.HasExited)
+        if (_serverProcess == null)
         {
-            try
+            return;
+        }
+
+        try
+        {
+            if (!_serverProcess.HasExited)
             {
+                Console.WriteLine($"[TestServerProcess] Stopping server at {_baseUrl}...");
+
+                // Cancel async reads before killing
+                _serverProcess.CancelOutputRead();
+                _serverProcess.CancelErrorRead();
+
+                // Kill entire process tree to ensure cleanup
                 _serverProcess.Kill(entireProcessTree: true);
-                await _serverProcess.WaitForExitAsync();
+
+                // Wait with timeout to prevent hanging
+                var exitTask = _serverProcess.WaitForExitAsync();
+                var completedTask = await Task.WhenAny(exitTask, Task.Delay(5000));
+
+                if (completedTask != exitTask)
+                {
+                    Console.WriteLine($"[TestServerProcess] Warning: Server process did not exit within timeout");
+                }
+                else
+                {
+                    Console.WriteLine($"[TestServerProcess] Server stopped successfully");
+                }
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"[TestServerProcess] Error stopping server: {ex.Message}");
-            }
-            finally
-            {
-                _serverProcess.Dispose();
-            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[TestServerProcess] Error stopping server: {ex.Message}");
+        }
+        finally
+        {
+            _serverProcess.Dispose();
+            _serverProcess = null;
         }
     }
 }

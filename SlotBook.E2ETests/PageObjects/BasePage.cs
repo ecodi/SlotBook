@@ -17,19 +17,6 @@ public abstract class BasePage
     }
 
     /// <summary>
-    /// Wait for element matching selector.
-    /// </summary>
-    protected async Task<IElementHandle> WaitForSelectorAsync(string selector, int timeoutMs = 5000)
-    {
-        var element = await Page.WaitForSelectorAsync(selector, new PageWaitForSelectorOptions
-        {
-            Timeout = timeoutMs
-        });
-
-        return element ?? throw new InvalidOperationException($"Element with selector '{selector}' not found");
-    }
-
-    /// <summary>
     /// Check if element exists (without waiting).
     /// </summary>
     protected async Task<bool> ElementExistsAsync(string selector)
@@ -43,15 +30,6 @@ public abstract class BasePage
     protected async Task<string> GetTextContentAsync(string selector)
     {
         return await Page.TextContentAsync(selector) ?? string.Empty;
-    }
-
-    /// <summary>
-    /// Click element and wait for URL change.
-    /// </summary>
-    protected async Task ClickAndNavigateAsync(string selector)
-    {
-        await Page.ClickAsync(selector);
-        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
     }
 
     /// <summary>
